@@ -30,8 +30,7 @@ public class UsersApi {
 
   @PostMapping("/api/users")
   public String registerUser(@RequestBody Map<String, String> body) throws SQLException {
-    String name = body.get("name");
-    usersService.registerUser(name);
+    usersService.registerUser(body.get("name"), body.get("password"), body.get("role"));
     return "登録成功";
   }
 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>トップ</title>
+  <link rel="stylesheet" href="/layout.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="nav-icon">🏠</a>
+      <h1>トップ</h1>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit">ログアウト</button>
+      </form>
+    </div>
+  </header>
+  <main>
+    <h2>メニュー</h2>
+    <p><a href="/login">ログイン</a></p>
+  </main>
+  <footer>
+    <a href="/" class="footer-icon">🏠</a>
+    <p>&copy; 2025 Web App Project</p>
+  </footer>
+</body>
+</html>

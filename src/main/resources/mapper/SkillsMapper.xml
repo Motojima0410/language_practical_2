@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.language_practical2.model.dao.SkillsMapper">
+
+  <select id="findByUserId" resultType="com.example.language_practical2.model.dto.SkillsDto">
+    SELECT skills.id, skills.user_id AS userId, skills.skill, users.name
+    FROM skills
+    JOIN users ON skills.user_id = users.id
+    WHERE skills.user_id = #{userId}
+    ORDER BY skills.id
+  </select>
+
+  <select id="findSkillNamesByUserId" resultType="string">
+    SELECT skill FROM skills WHERE user_id = #{userId}
+  </select>
+
+  <select id="findAll" resultType="com.example.language_practical2.model.dto.SkillsDto">
+    SELECT skills.id, skills.user_id AS userId, skills.skill, users.name
+    FROM skills
+    JOIN users ON skills.user_id = users.id
+    <where>
+      <if test="skill != null and skill != ''">
+        skills.skill ~ #{skill}
+      </if>
+    </where>
+    ORDER BY ${orderBy}
+  </select>
+
+  <select id="findUserIdBySkillId" resultType="java.lang.Integer">
+    SELECT user_id FROM skills WHERE id = #{id}
+  </select>
+
+  <insert id="insert">
+    INSERT INTO skills (user_id, skill) VALUES (#{userId}, #{skill})
+  </insert>
+
+  <update id="update">
+    UPDATE skills SET skill = #{skill} WHERE id = #{id}
+  </update>
+
+  <delete id="delete">
+    DELETE FROM skills WHERE id = #{id}
+  </delete>
+
+</mapper>
