@@ -3,58 +3,82 @@
 <head>
   <meta charset="UTF-8">
   <title>スキル一覧</title>
+  <link rel="stylesheet" href="/layout.css">
 </head>
 
 <body>
-  <p><a href="/users">ユーザー画面へ</a></p>
-  <h1>スキル一覧</h1>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="nav-icon">🏠</a>
+      <h1>スキル一覧</h1>
+      <nav>
+        <a href="/users">ユーザー</a>
+        <a href="/skills">スキル</a>
+      </nav>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit">ログアウト</button>
+      </form>
+    </div>
+  </header>
 
-  <form action="/skills" method="get">
-    <input type="text" name="skill" th:value="${skill}" placeholder="スキルで絞り込み">
-    <button type="submit">検索</button>
-  </form>
-  <p>
-    <a href="/skills?sort=skill">スキル順</a>
-    <a href="/skills?sort=name">名前順</a>
-  </p>
+  <main>
+    <form action="/skills" method="get">
+      <input type="text" name="skill" th:value="${skill}" placeholder="スキルで絞り込み">
+      <button type="submit">検索</button>
+    </form>
+    <p>
+      <a href="/skills?sort=skill">スキル順</a>
+      <a href="/skills?sort=name">名前順</a>
+    </p>
 
-  <table border="1">
-    <thead>
-      <tr>
-        <th>スキル</th>
-        <th>名前</th>
-        <th>編集</th>
-        <th>削除</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr th:each="item : ${skills}">
-        <td th:text="${item.skill}"></td>
-        <td th:text="${item.name}"></td>
-        <td>
-          <form action="/skills/update" method="post">
-            <input type="hidden" name="id" th:value="${item.id}">
-            <input type="text" name="skill" th:value="${item.skill}">
-            <button type="submit">更新</button>
-          </form>
-        </td>
-        <td>
-          <form action="/skills/delete" method="post">
-            <input type="hidden" name="id" th:value="${item.id}">
-            <button type="submit">削除</button>
-          </form>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <p th:if="${skills.isEmpty()}">データがありません</p>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>スキル</th>
+          <th>名前</th>
+          <th>編集</th>
+          <th>削除</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="item : ${skills}">
+          <td th:text="${item.skill}"></td>
+          <td th:text="${item.name}"></td>
+          <td>
+            <form th:if="${isAdmin or (currentUserId != null and item.userId != null and item.userId.intValue() == currentUserId)}"
+                  action="/skills/update" method="post">
+              <input type="hidden" name="id" th:value="${item.id}">
+              <input type="text" name="skill" th:value="${item.skill}">
+              <button type="submit">更新</button>
+            </form>
+            <span th:unless="${isAdmin or (currentUserId != null and item.userId != null and item.userId.intValue() == currentUserId)}">-</span>
+          </td>
+          <td>
+            <form th:if="${isAdmin or (currentUserId != null and item.userId != null and item.userId.intValue() == currentUserId)}"
+                  action="/skills/delete" method="post">
+              <input type="hidden" name="id" th:value="${item.id}">
+              <button type="submit">削除</button>
+            </form>
+            <span th:unless="${isAdmin or (currentUserId != null and item.userId != null and item.userId.intValue() == currentUserId)}">-</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p th:if="${skills.isEmpty()}">データがありません</p>
 
-  <h2>スキル登録</h2>
-  <form action="/skills" method="post">
-    <input type="text" name="userId" placeholder="ユーザーID（数字）">
-    <input type="text" name="skill" placeholder="スキル名">
-    <button type="submit">登録</button>
-  </form>
+    <h2>スキル登録</h2>
+    <form action="/skills" method="post">
+      <input th:if="${isAdmin}" type="text" name="userId" placeholder="ユーザーID（数字）">
+      <input th:unless="${isAdmin}" type="hidden" name="userId" th:value="${currentUserId}">
+      <input type="text" name="skill" placeholder="スキル名">
+      <button type="submit">登録</button>
+    </form>
+  </main>
+
+  <footer>
+    <a href="/" class="footer-icon">🏠</a>
+    <p>&copy; 2025 Web App Project</p>
+  </footer>
 </body>
 
 </html>

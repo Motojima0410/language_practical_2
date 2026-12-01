@@ -14,8 +14,33 @@ header {
   z-index: 1000;
 }
 
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-inner h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.nav-icon,
+.footer-icon {
+  color: #fff;
+  text-decoration: none;
+  font-size: 20px;
+}
+
+nav a {
+  color: #fff;
+  margin-right: 12px;
+}
+
 main {
   padding-top: 120px;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 
 table {

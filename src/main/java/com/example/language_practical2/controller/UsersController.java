@@ -34,18 +34,17 @@ public class UsersController {
     model.addAttribute("users", users);
     model.addAttribute("name", name == null ? "" : name);
 
+    boolean isAdmin = skillsService.isAdmin();
+    Integer currentUserId = skillsService.getCurrentUserId();
+    model.addAttribute("isAdmin", isAdmin);
+    model.addAttribute("currentUserId", currentUserId);
+
     List<SkillsDto> selectedSkills = new ArrayList<>();
     if (userId != null) {
       selectedSkills = skillsService.getSkillsByUserId(userId);
       model.addAttribute("userId", userId);
-
-      String selectedName = "";
-      for (UsersDto user : users) {
-        if (user.getId().intValue() == userId) {
-          selectedName = user.getName();
-        }
-      }
-      model.addAttribute("selectedName", selectedName);
+      model.addAttribute("selectedName", usersService.getUserNameById(users, userId));
+      model.addAttribute("canEditSelectedSkills", isAdmin || (currentUserId != null && currentUserId.equals(userId)));
     }
     model.addAttribute("selectedSkills", selectedSkills);
 
@@ -53,8 +52,11 @@ public class UsersController {
   }
 
   @PostMapping("/users")
-  public String registerUser(@RequestParam("name") String name) throws SQLException {
-    usersService.registerUser(name);
+  public String registerUser(
+      @RequestParam("name") String name,
+      @RequestParam("password") String password,
+      @RequestParam("role") String role) throws SQLException {
+    usersService.registerUser(name, password, role);
     return "redirect:/users";
   }
 
@@ -73,7 +75,7 @@ public class UsersController {
   @PostMapping("/users/skill")
   public String addUserSkill(
       @RequestParam("userId") int userId,
-      @RequestParam("skill") String skill) throws SQLException {
+      @RequestParam("skill") String skill) {
     skillsService.addSkill(userId, skill);
     return "redirect:/users?userId=" + userId;
   }
@@ -82,7 +84,7 @@ public class UsersController {
   public String updateUserSkill(
       @RequestParam("id") int id,
       @RequestParam("skill") String skill,
-      @RequestParam("userId") int userId) throws SQLException {
+      @RequestParam("userId") int userId) {
     skillsService.updateSkill(id, skill);
     return "redirect:/users?userId=" + userId;
   }
@@ -90,7 +92,7 @@ public class UsersController {
   @PostMapping("/users/skill/delete")
   public String deleteUserSkill(
       @RequestParam("id") int id,
-      @RequestParam("userId") int userId) throws SQLException {
+      @RequestParam("userId") int userId) {
     skillsService.deleteSkill(id);
     return "redirect:/users?userId=" + userId;
   }

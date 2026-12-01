@@ -3,98 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <title>ユーザーリスト</title>
+  <link rel="stylesheet" href="/layout.css">
 </head>
 
 <body>
-  <p><a href="/skills">スキル画面へ</a></p>
-  <h1>ユーザーリスト</h1>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="nav-icon">🏠</a>
+      <h1>ユーザーリスト</h1>
+      <nav>
+        <a href="/users">ユーザー</a>
+        <a href="/skills">スキル</a>
+      </nav>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit">ログアウト</button>
+      </form>
+    </div>
+  </header>
 
-  <form action="/users" method="get">
-    <input type="text" name="name" th:value="${name}" placeholder="名前で絞り込み">
-    <button type="submit">検索</button>
-  </form>
+  <main>
+    <form action="/users" method="get">
+      <input type="text" name="name" th:value="${name}" placeholder="名前で絞り込み">
+      <button type="submit">検索</button>
+    </form>
 
-  <table border="1">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>名前</th>
-        <th>選択</th>
-        <th>編集</th>
-        <th>削除</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr th:each="user : ${users}">
-        <td th:text="${user.id}"></td>
-        <td th:text="${user.name}"></td>
-        <td>
-          <a th:href="@{/users(userId=${user.id})}">選択</a>
-        </td>
-        <td>
-          <form action="/users/update" method="post">
-            <input type="hidden" name="id" th:value="${user.id}">
-            <input type="text" name="name" th:value="${user.name}">
-            <button type="submit">更新</button>
-          </form>
-        </td>
-        <td>
-          <form action="/users/delete" method="post">
-            <input type="hidden" name="id" th:value="${user.id}">
-            <button type="submit">削除</button>
-          </form>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <p th:if="${users.isEmpty()}">データがありません</p>
-
-  <h2>ユーザー登録</h2>
-  <form action="/users" method="post">
-    <input type="text" name="name" placeholder="名前を入力">
-    <button type="submit">登録</button>
-  </form>
-
-  <div th:if="${userId != null}">
-    <h2><span th:text="${selectedName}"></span>さんのスキル</h2>
     <table border="1">
       <thead>
         <tr>
-          <th>スキル</th>
-          <th>編集</th>
-          <th>削除</th>
+          <th>ID</th>
+          <th>名前</th>
+          <th>権限</th>
+          <th>選択</th>
+          <th th:if="${isAdmin}">編集</th>
+          <th th:if="${isAdmin}">削除</th>
         </tr>
       </thead>
       <tbody>
-        <tr th:each="item : ${selectedSkills}">
-          <td th:text="${item.skill}"></td>
+        <tr th:each="user : ${users}">
+          <td th:text="${user.id}"></td>
+          <td th:text="${user.name}"></td>
+          <td th:text="${user.role == 'ADMIN'} ? '管理者' : '一般'"></td>
           <td>
-            <form action="/users/skill/update" method="post">
-              <input type="hidden" name="id" th:value="${item.id}">
-              <input type="hidden" name="userId" th:value="${userId}">
-              <input type="text" name="skill" th:value="${item.skill}">
+            <a th:href="@{/users(userId=${user.id})}">選択</a>
+          </td>
+          <td th:if="${isAdmin}">
+            <form action="/users/update" method="post">
+              <input type="hidden" name="id" th:value="${user.id}">
+              <input type="text" name="name" th:value="${user.name}">
               <button type="submit">更新</button>
             </form>
           </td>
-          <td>
-            <form action="/users/skill/delete" method="post">
-              <input type="hidden" name="id" th:value="${item.id}">
-              <input type="hidden" name="userId" th:value="${userId}">
+          <td th:if="${isAdmin}">
+            <form action="/users/delete" method="post">
+              <input type="hidden" name="id" th:value="${user.id}">
               <button type="submit">削除</button>
             </form>
           </td>
         </tr>
       </tbody>
     </table>
-    <p th:if="${selectedSkills.isEmpty()}">データがありません</p>
+    <p th:if="${users.isEmpty()}">データがありません</p>
 
-    <h2>スキル登録</h2>
-    <form action="/users/skill" method="post">
-      <input type="hidden" name="userId" th:value="${userId}">
-      <input type="text" name="skill" placeholder="スキル名">
-      <button type="submit">登録</button>
-    </form>
-  </div>
+    <div th:if="${isAdmin}">
+      <h2>ユーザー登録</h2>
+      <form action="/users" method="post">
+        <input type="text" name="name" placeholder="名前を入力">
+        <input type="password" name="password" placeholder="パスワード">
+        <select name="role">
+          <option value="USER">一般</option>
+          <option value="ADMIN">管理者</option>
+        </select>
+        <button type="submit">登録</button>
+      </form>
+    </div>
+
+    <div th:if="${userId != null}">
+      <h2><span th:text="${selectedName}"></span>さんのスキル</h2>
+      <table border="1">
+        <thead>
+          <tr>
+            <th>スキル</th>
+            <th th:if="${canEditSelectedSkills}">編集</th>
+            <th th:if="${canEditSelectedSkills}">削除</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="item : ${selectedSkills}">
+            <td th:text="${item.skill}"></td>
+            <td th:if="${canEditSelectedSkills}">
+              <form action="/users/skill/update" method="post">
+                <input type="hidden" name="id" th:value="${item.id}">
+                <input type="hidden" name="userId" th:value="${userId}">
+                <input type="text" name="skill" th:value="${item.skill}">
+                <button type="submit">更新</button>
+              </form>
+            </td>
+            <td th:if="${canEditSelectedSkills}">
+              <form action="/users/skill/delete" method="post">
+                <input type="hidden" name="id" th:value="${item.id}">
+                <input type="hidden" name="userId" th:value="${userId}">
+                <button type="submit">削除</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p th:if="${selectedSkills.isEmpty()}">データがありません</p>
+
+      <div th:if="${canEditSelectedSkills}">
+        <h2>スキル登録</h2>
+        <form action="/users/skill" method="post">
+          <input type="hidden" name="userId" th:value="${userId}">
+          <input type="text" name="skill" placeholder="スキル名">
+          <button type="submit">登録</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a href="/" class="footer-icon">🏠</a>
+    <p>&copy; 2025 Web App Project</p>
+  </footer>
 </body>
 
 </html>

@@ -1,6 +1,5 @@
 package com.example.language_practical2.model.dao;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -24,26 +23,31 @@ public class UsersDao {
 
     PreparedStatement statement;
     if (name == null || name.trim().equals("")) {
-      statement = connection.prepareStatement("SELECT id, name FROM users order by id");
+      statement = connection.prepareStatement("SELECT id, name, role FROM users order by id");
     } else {
-      statement = connection.prepareStatement("SELECT id, name FROM users where name ~ ? order by id");
+      statement = connection.prepareStatement("SELECT id, name, role FROM users where name ~ ? order by id");
       statement.setString(1, name);
     }
 
     ResultSet resultSet = statement.executeQuery();
     while (resultSet.next()) {
-      users.add(new UsersDto(resultSet.getBigDecimal("id"), resultSet.getString("name")));
+      UsersDto user = new UsersDto(resultSet.getBigDecimal("id"), resultSet.getString("name"));
+      user.setRole(resultSet.getString("role"));
+      users.add(user);
     }
 
     return users;
   }
 
-  public void registerUser(String name) throws SQLException {
+  public void registerUser(String name, String password, String role) throws SQLException {
     Connection connection = DriverManager.getConnection(
         "jdbc:postgresql://localhost:5432/postgres", "postgres", "Motomoto0410");
 
-    PreparedStatement statement = connection.prepareStatement("INSERT INTO users (name) VALUES (?)");
+    PreparedStatement statement = connection.prepareStatement(
+        "INSERT INTO users (name, password, role, enabled) VALUES (?, ?, ?, TRUE)");
     statement.setString(1, name);
+    statement.setString(2, password);
+    statement.setString(3, role);
     statement.executeUpdate();
   }
 
