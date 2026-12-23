@@ -6,4 +6,30 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   <select id="findByName" resultType="com.example.language_practical2.model.dto.UsersDto">
     SELECT * FROM users WHERE name = #{name}
   </select>
+
+  <select id="getUsers" resultType="com.example.language_practical2.model.dto.UsersDto">
+    SELECT id, name, role FROM users
+    <where>
+      <if test="name != null and name != ''">
+        name ~ #{name}
+      </if>
+    </where>
+    order by id
+  </select>
+
+  <insert id="registerUser">
+    INSERT INTO users (name, password, role, enabled) VALUES (#{name}, #{password}, #{role}, TRUE)
+  </insert>
+
+  <update id="updateUser">
+    UPDATE users SET name = #{name} WHERE id = #{id}
+  </update>
+
+  <delete id="deleteSkillsByUserId">
+    DELETE FROM skills WHERE user_id = #{id}
+  </delete>
+
+  <delete id="deleteUser">
+    DELETE FROM users WHERE id = #{id}
+  </delete>
 </mapper>
